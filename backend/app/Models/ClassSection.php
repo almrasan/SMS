@@ -45,6 +45,11 @@ class ClassSection extends Model
         return $this->hasMany(Assessment::class);
     }
 
+    public function materials(): HasMany
+    {
+        return $this->hasMany(LearningMaterial::class);
+    }
+
     public function courseResults(): HasMany
     {
         return $this->hasMany(CourseResult::class);

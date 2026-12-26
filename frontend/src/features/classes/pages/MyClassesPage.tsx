@@ -12,7 +12,7 @@ export function MyClassesPage() {
   const query = useRecord<ClassSection[]>('/lecturer/classes')
   return (
     <>
-      <PageHeader title="My classes" description="Open a class to record attendance and marks." />
+      <PageHeader title="My classes" description="Open a class to share materials and record attendance and marks." />
       <QueryState query={query}>
         {(classes) => (
           <DataTable

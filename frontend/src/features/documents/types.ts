@@ -1,12 +1,7 @@
+import type { StoredFile } from '@/components/files/FileList'
 import type { Option } from '@/components/resource/types'
 
-export interface StudentDocument {
-  id: number
-  type: string
-  original_name: string
-  size: number
-  created_at: string
-}
+export interface StudentDocument extends StoredFile { type: string }
 
 /** Same list as the API's StudentDocument model. */
 export const documentTypes: Option[] = [

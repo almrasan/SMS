@@ -4,13 +4,14 @@ import { PageHeader } from '@/components/common/PageHeader'
 import { QueryState } from '@/components/common/QueryState'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { Button } from '@/components/ui/button'
+import { MaterialsPanel } from '@/features/materials/components/MaterialsPanel'
 import { useRecord } from '@/hooks/useApi'
 import { AssessmentsPanel } from '../components/AssessmentsPanel'
 import { AttendancePanel } from '../components/AttendancePanel'
 import { StudentList } from '../components/StudentList'
 import type { ClassDetail } from '../types'
 
-const panels = { Students: StudentList, Attendance: AttendancePanel, 'Assessments and marks': AssessmentsPanel }
+const panels = { Students: StudentList, Materials: MaterialsPanel, Attendance: AttendancePanel, 'Assessments and marks': AssessmentsPanel }
 type PanelName = keyof typeof panels
 
 export function ClassDetailPage() {

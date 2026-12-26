@@ -47,10 +47,10 @@ Demo accounts, created only in local and testing environments, all use the passw
 Access is defined in `STAFF_ROLES` in `backend/app/Models/User.php`. After changing it, or when updating an
 existing installation, run `php artisan db:seed --class=RolePermissionSeeder` in `backend/`.
 
-## Student documents
+## Uploaded files
 
-Files are kept in `backend/storage/app/private`, never in a public folder, and are sent only after an access check.
-Uploads, downloads and deletions are recorded in the audit log. Back this folder up together with the database.
+Student documents and learning materials are kept in `backend/storage/app/private`, never in a public folder, and are sent only after an access check.
+Uploads and deletions are recorded in the audit log, and so are downloads of student documents. Back this folder up together with the database.
 
 ## Email
 

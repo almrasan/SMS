@@ -7,7 +7,7 @@ Last updated: 2026-12-26
 
 ## Next task
 
-**Fees and payments** (section 3): get the institute's rules first. **Learning and support** (section 4) can start meanwhile.
+**Fees and payments** (section 3): get the institute's rules first. **Assignments and submissions** (section 4) can start meanwhile.
 
 ## To do
 
@@ -30,7 +30,7 @@ Last updated: 2026-12-26
 - [ ] Fee reports
 
 ### 4. Learning and support
-- [ ] Learning materials
+- [x] Learning materials (PDF, Word, PowerPoint, Excel, images, 20 MB)
 - [ ] Assignments and submissions
 - [ ] Support tickets
 - [ ] In-app notifications
@@ -38,8 +38,8 @@ Last updated: 2026-12-26
 ### 5. Before going online
 - [x] Set up Git
 - [ ] Back up the project outside this computer
-- [ ] Back up uploaded documents (`backend/storage/app/private`) together with the database
-- [ ] Set PHP `upload_max_filesize` to at least 5M and `post_max_size` to at least 6M
+- [ ] Back up uploaded files (`backend/storage/app/private`) together with the database
+- [ ] Set PHP `upload_max_filesize` to at least 20M and `post_max_size` to at least 22M
 - [ ] Virus scanning of uploaded files
 - [ ] Database user with its own password (not `root` with no password)
 - [ ] Real email (SMTP) in `backend/.env`, replacing `MAIL_MAILER=log`

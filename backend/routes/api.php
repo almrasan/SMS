@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\AnnouncementFeedController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\Lecturer\ClassController;
+use App\Http\Controllers\Api\V1\Lecturer\MaterialController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\Student\StudentPortalController;
 use Illuminate\Support\Facades\Route;
@@ -98,6 +99,10 @@ Route::prefix('v1')->group(function () {
                 Route::post('{class}/assessments', [ClassController::class, 'storeAssessment']);
                 Route::delete('{class}/assessments/{assessment}', [ClassController::class, 'destroyAssessment']);
                 Route::put('{class}/assessments/{assessment}/marks', [ClassController::class, 'saveMarks']);
+                Route::get('{class}/materials', [MaterialController::class, 'index']);
+                Route::post('{class}/materials', [MaterialController::class, 'store'])->middleware('throttle:30,1');
+                Route::get('{class}/materials/{material}/download', [MaterialController::class, 'download']);
+                Route::delete('{class}/materials/{material}', [MaterialController::class, 'destroy']);
                 Route::post('{class}/results/submit', [ClassController::class, 'submitResults']);
             });
 
@@ -105,6 +110,8 @@ Route::prefix('v1')->group(function () {
                 Route::get('profile', [StudentPortalController::class, 'profile']);
                 Route::get('documents', [StudentPortalController::class, 'documents']);
                 Route::get('documents/{document}/download', [StudentPortalController::class, 'downloadDocument'])->whereNumber('document');
+                Route::get('materials', [StudentPortalController::class, 'materials']);
+                Route::get('materials/{material}/download', [StudentPortalController::class, 'downloadMaterial'])->whereNumber('material');
                 Route::get('registrations', [StudentPortalController::class, 'registrations']);
                 Route::post('registrations', [StudentPortalController::class, 'register']);
                 Route::delete('registrations/{enrolment}', [StudentPortalController::class, 'drop']);

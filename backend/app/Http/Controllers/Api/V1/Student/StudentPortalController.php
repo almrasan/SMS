@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Api\V1\Student;
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceRecord;
 use App\Models\ClassSection;
+use App\Models\LearningMaterial;
 use App\Models\Student;
+use App\Services\PrivateFileService;
 use App\Services\RegistrationService;
 use App\Services\ResultService;
-use App\Services\StudentDocumentService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -43,9 +45,26 @@ class StudentPortalController extends Controller
         return response()->json(['data' => $this->student($request)->documents()->latest('id')->get()]);
     }
 
-    public function downloadDocument(Request $request, StudentDocumentService $documents, int $document): StreamedResponse
+    public function downloadDocument(Request $request, PrivateFileService $files, int $document): StreamedResponse
     {
-        return $documents->download($this->student($request)->documents()->findOrFail($document), $request->user());
+        return $files->download($this->student($request)->documents()->findOrFail($document), $request->user());
+    }
+
+    public function materials(Request $request): JsonResponse
+    {
+        $sections = $this->classes($request)
+            ->with(['subject', 'semester.academicYear', 'lecturer.user', 'materials' => fn ($query) => $query->latest('id')])->latest('id')->get();
+
+        return response()->json(['data' => $sections->map(fn (ClassSection $section) => [
+            'id' => $section->id, ...$this->describe($section), 'materials' => $section->materials,
+        ])]);
+    }
+
+    public function downloadMaterial(Request $request, PrivateFileService $files, int $material): StreamedResponse
+    {
+        return $files->download(
+            LearningMaterial::whereIn('class_section_id', $this->classes($request)->select('id'))->findOrFail($material),
+        );
     }
 
     public function registrations(Request $request): JsonResponse
@@ -118,6 +137,12 @@ class StudentPortalController extends Controller
         return Pdf::loadView('reports.result-sheet', ['student' => $student, 'transcript' => $results->transcript($student)])
             ->setOption('isFontSubsettingEnabled', true)
             ->download("results-{$student->student_number}.pdf");
+    }
+
+    /** Classes the student is registered for now; dropped classes are left out. */
+    private function classes(Request $request): Builder
+    {
+        return ClassSection::whereRelation('registrations', 'student_id', $this->student($request)->id);
     }
 
     private function student(Request $request): Student
