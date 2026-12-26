@@ -1,0 +1,21 @@
+import { CalendarCheck, ClipboardList, FileCheck, LayoutDashboard, UserCog } from 'lucide-react'
+import { PortalLayout } from '@/components/layout/PortalLayout'
+import type { PortalPage } from '@/components/layout/types'
+import { AccountPage } from '@/features/auth/pages/AccountPage'
+import { portals } from '@/features/auth/portals'
+import { AttendancePage } from '@/features/student/pages/AttendancePage'
+import { MyResultsPage } from '@/features/student/pages/MyResultsPage'
+import { ProfilePage } from '@/features/student/pages/ProfilePage'
+import { RegistrationPage } from '@/features/student/pages/RegistrationPage'
+
+const pages: PortalPage[] = [
+  { path: '', label: 'Home', icon: LayoutDashboard, element: <ProfilePage /> },
+  { path: 'registration', label: 'Registration', icon: ClipboardList, element: <RegistrationPage /> },
+  { path: 'attendance', label: 'Attendance', icon: CalendarCheck, element: <AttendancePage /> },
+  { path: 'results', label: 'Results', icon: FileCheck, element: <MyResultsPage /> },
+  { path: 'account', label: 'Account', icon: UserCog, element: <AccountPage /> },
+]
+
+export default function StudentPortal() {
+  return <PortalLayout portal={portals[2]} pages={pages} />
+}

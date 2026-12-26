@@ -1,0 +1,109 @@
+<?php
+
+use App\Http\Controllers\Api\V1\Admin;
+use App\Http\Controllers\Api\V1\AnnouncementFeedController;
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\Lecturer\ClassController;
+use App\Http\Controllers\Api\V1\PasswordResetController;
+use App\Http\Controllers\Api\V1\Student\StudentPortalController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function () {
+    Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::middleware('throttle:password-reset')->group(function () {
+        Route::post('auth/forgot-password', [PasswordResetController::class, 'send']);
+        Route::post('auth/reset-password', [PasswordResetController::class, 'reset']);
+    });
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('auth/logout', [AuthController::class, 'logout']);
+
+        Route::middleware('active')->group(function () {
+            Route::get('auth/me', [AuthController::class, 'me']);
+            Route::put('auth/password', [AuthController::class, 'changePassword'])->middleware('throttle:6,1');
+            Route::get('announcements', AnnouncementFeedController::class);
+
+            Route::prefix('admin')->middleware('permission:access-admin-portal')->group(function () {
+                Route::get('dashboard', Admin\DashboardController::class);
+                // Each report checks its own permission.
+                Route::get('reports', [Admin\ReportController::class, 'index']);
+                Route::get('reports/{report}', [Admin\ReportController::class, 'show']);
+                Route::get('reports/{report}/export', [Admin\ReportController::class, 'export'])->middleware('throttle:20,1');
+
+                Route::get('audit-logs', Admin\AuditLogController::class)->middleware('permission:view-audit-log');
+                Route::apiResource('announcements', Admin\AnnouncementController::class)->middleware('permission:manage-announcements');
+
+                Route::middleware('permission:manage-users')->group(function () {
+                    Route::get('users', [Admin\UserController::class, 'index']);
+                    Route::put('users/{user}/status', [Admin\UserController::class, 'status']);
+                    Route::post('users/{user}/reset-password', [Admin\UserController::class, 'resetPassword']);
+                    // Saving a lecturer also changes their sign-in account.
+                    Route::apiResource('lecturers', Admin\LecturerController::class)->except(['index', 'show']);
+                });
+                Route::middleware('permission:manage-staff')->group(function () {
+                    Route::post('users', [Admin\UserController::class, 'store']);
+                    Route::put('users/{user}', [Admin\UserController::class, 'update']);
+                });
+
+                Route::middleware('permission:manage-admissions')->group(function () {
+                    Route::apiResource('admissions', Admin\AdmissionController::class);
+                    Route::post('admissions/{id}/approve', [Admin\AdmissionController::class, 'approve']);
+                    Route::post('admissions/{id}/reject', [Admin\AdmissionController::class, 'reject']);
+                    // Students are created only by approving an admission.
+                    Route::apiResource('students', Admin\StudentController::class)->only(['index', 'show', 'update']);
+                });
+
+                // Admission forms and reports need these two lists.
+                Route::middleware('permission:manage-academics|manage-admissions')->group(function () {
+                    Route::apiResource('programmes', Admin\ProgrammeController::class)->only(['index', 'show']);
+                    Route::apiResource('academic-years', Admin\AcademicYearController::class)->only(['index', 'show']);
+                });
+                Route::middleware('permission:manage-academics')->group(function () {
+                    Route::apiResource('programmes', Admin\ProgrammeController::class)->except(['index', 'show']);
+                    Route::apiResource('academic-years', Admin\AcademicYearController::class)->except(['index', 'show']);
+                    Route::apiResource('lecturers', Admin\LecturerController::class)->only(['index', 'show']);
+                    Route::apiResources([
+                        'faculties' => Admin\FacultyController::class,
+                        'departments' => Admin\DepartmentController::class,
+                        'subjects' => Admin\SubjectController::class,
+                        'curriculums' => Admin\CurriculumController::class,
+                        'curriculum-subjects' => Admin\CurriculumSubjectController::class,
+                        'semesters' => Admin\SemesterController::class,
+                        'class-sections' => Admin\ClassSectionController::class,
+                        'grade-scales' => Admin\GradeScaleController::class,
+                    ]);
+                    Route::post('grade-scales/{id}/approve', [Admin\GradeScaleController::class, 'approve']);
+
+                    Route::prefix('class-sections/{section}/results')->group(function () {
+                        Route::get('/', [Admin\ResultController::class, 'show']);
+                        Route::post('approve', [Admin\ResultController::class, 'approve']);
+                        Route::post('return', [Admin\ResultController::class, 'return']);
+                        Route::post('publish', [Admin\ResultController::class, 'publish']);
+                    });
+                });
+            });
+
+            Route::prefix('lecturer/classes')->middleware('permission:access-lecturer-portal')->group(function () {
+                Route::get('/', [ClassController::class, 'index']);
+                Route::get('{class}', [ClassController::class, 'show']);
+                Route::post('{class}/sessions', [ClassController::class, 'storeSession']);
+                Route::put('{class}/sessions/{session}/attendance', [ClassController::class, 'saveAttendance']);
+                Route::post('{class}/assessments', [ClassController::class, 'storeAssessment']);
+                Route::delete('{class}/assessments/{assessment}', [ClassController::class, 'destroyAssessment']);
+                Route::put('{class}/assessments/{assessment}/marks', [ClassController::class, 'saveMarks']);
+                Route::post('{class}/results/submit', [ClassController::class, 'submitResults']);
+            });
+
+            Route::prefix('student')->middleware('permission:access-student-portal')->group(function () {
+                Route::get('profile', [StudentPortalController::class, 'profile']);
+                Route::get('registrations', [StudentPortalController::class, 'registrations']);
+                Route::post('registrations', [StudentPortalController::class, 'register']);
+                Route::delete('registrations/{enrolment}', [StudentPortalController::class, 'drop']);
+                Route::get('available-classes', [StudentPortalController::class, 'availableClasses']);
+                Route::get('attendance', [StudentPortalController::class, 'attendance']);
+                Route::get('results', [StudentPortalController::class, 'results']);
+                Route::get('results/pdf', [StudentPortalController::class, 'resultSheet'])->middleware('throttle:10,1');
+            });
+        });
+    });
+});
