@@ -40,12 +40,17 @@ Demo accounts, created only in local and testing environments, all use the passw
 |---|---|
 | Super Admin | Everything, and is the only role that can manage staff accounts and roles |
 | Admin | Everything except staff accounts |
-| Registrar | Admissions, students and their reports |
+| Registrar | Admissions, students, student documents and their reports |
 | Academic Officer | Academic setup, classes, results, grade scales and their reports; lecturers are view only |
 | Finance Officer | Dashboard only, until fees are built |
 
 Access is defined in `STAFF_ROLES` in `backend/app/Models/User.php`. After changing it, or when updating an
 existing installation, run `php artisan db:seed --class=RolePermissionSeeder` in `backend/`.
+
+## Student documents
+
+Files are kept in `backend/storage/app/private`, never in a public folder, and are sent only after an access check.
+Uploads, downloads and deletions are recorded in the audit log. Back this folder up together with the database.
 
 ## Email
 

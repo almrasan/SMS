@@ -8,10 +8,12 @@ use App\Models\ClassSection;
 use App\Models\Student;
 use App\Services\RegistrationService;
 use App\Services\ResultService;
+use App\Services\StudentDocumentService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Always works from the signed-in student's own record; no student id is accepted from the client.
@@ -34,6 +36,16 @@ class StudentPortalController extends Controller
             'department' => $student->activeEnrolment?->programme->department->name,
             'curriculum' => $student->activeEnrolment?->curriculum->version,
         ]]);
+    }
+
+    public function documents(Request $request): JsonResponse
+    {
+        return response()->json(['data' => $this->student($request)->documents()->latest('id')->get()]);
+    }
+
+    public function downloadDocument(Request $request, StudentDocumentService $documents, int $document): StreamedResponse
+    {
+        return $documents->download($this->student($request)->documents()->findOrFail($document), $request->user());
     }
 
     public function registrations(Request $request): JsonResponse

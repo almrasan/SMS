@@ -7,7 +7,7 @@ Last updated: 2026-12-26
 
 ## Next task
 
-**Student documents** (section 2).
+**Fees and payments** (section 3): get the institute's rules first. **Learning and support** (section 4) can start meanwhile.
 
 ## To do
 
@@ -20,8 +20,8 @@ Last updated: 2026-12-26
 - [x] Test that each role is blocked from the other areas
 
 ### 2. Student documents
-- [ ] Upload with file type and size limits
-- [ ] Private storage, with access checks on every download
+- [x] Upload with file type and size limits (PDF, JPG, PNG, 5 MB)
+- [x] Private storage, with access checks on every download
 
 ### 3. Fees and payments
 - [ ] Get the institute's fee and payment rules first
@@ -36,7 +36,11 @@ Last updated: 2026-12-26
 - [ ] In-app notifications
 
 ### 5. Before going online
-- [ ] Set up Git and a backup of the project
+- [x] Set up Git
+- [ ] Back up the project outside this computer
+- [ ] Back up uploaded documents (`backend/storage/app/private`) together with the database
+- [ ] Set PHP `upload_max_filesize` to at least 5M and `post_max_size` to at least 6M
+- [ ] Virus scanning of uploaded files
 - [ ] Database user with its own password (not `root` with no password)
 - [ ] Real email (SMTP) in `backend/.env`, replacing `MAIL_MAILER=log`
 - [ ] `APP_ENV=production` and `APP_DEBUG=false`

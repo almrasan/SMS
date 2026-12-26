@@ -34,7 +34,7 @@ If the frontend says another Vite process is running, it is already open in anot
    ```
 2. Tick finished tasks in ALL_WORK.md.
 3. Add today's entry to the log below.
-4. Back up the project folder (or commit, once Git is set up).
+4. Commit the work: `git add -A`, then `git commit -m "What changed"`.
 
 ## Once a week
 
@@ -55,6 +55,6 @@ Newest day first. Copy this for each new day:
 
 ### 2026-12-26
 - Plan: build the main system from the project report
-- Done: project setup, academic modules, results and GPA, reports, password reset, staff roles (46 backend tests pass)
+- Done: project setup, academic modules, results and GPA, reports, password reset, staff roles, Git, student documents (50 backend tests pass)
 - Problems: none open
-- Next: student documents; ask the institute to confirm the staff roles
+- Next: ask the institute about fee rules and staff roles; start learning materials

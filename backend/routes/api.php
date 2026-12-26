@@ -51,6 +51,13 @@ Route::prefix('v1')->group(function () {
                     Route::post('admissions/{id}/reject', [Admin\AdmissionController::class, 'reject']);
                     // Students are created only by approving an admission.
                     Route::apiResource('students', Admin\StudentController::class)->only(['index', 'show', 'update']);
+                    // Scoped: a document is found only under its own student.
+                    Route::prefix('students/{student}/documents')->scopeBindings()->group(function () {
+                        Route::get('/', [Admin\StudentDocumentController::class, 'index']);
+                        Route::post('/', [Admin\StudentDocumentController::class, 'store'])->middleware('throttle:30,1');
+                        Route::get('{document}/download', [Admin\StudentDocumentController::class, 'download']);
+                        Route::delete('{document}', [Admin\StudentDocumentController::class, 'destroy']);
+                    });
                 });
 
                 // Admission forms and reports need these two lists.
@@ -96,6 +103,8 @@ Route::prefix('v1')->group(function () {
 
             Route::prefix('student')->middleware('permission:access-student-portal')->group(function () {
                 Route::get('profile', [StudentPortalController::class, 'profile']);
+                Route::get('documents', [StudentPortalController::class, 'documents']);
+                Route::get('documents/{document}/download', [StudentPortalController::class, 'downloadDocument'])->whereNumber('document');
                 Route::get('registrations', [StudentPortalController::class, 'registrations']);
                 Route::post('registrations', [StudentPortalController::class, 'register']);
                 Route::delete('registrations/{enrolment}', [StudentPortalController::class, 'drop']);
