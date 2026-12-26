@@ -7,7 +7,7 @@ import { ResourceForm } from '@/components/resource/ResourceForm'
 import { Button } from '@/components/ui/button'
 import type { ClassDetail } from '@/features/classes/types'
 import { useRecord } from '@/hooks/useApi'
-import { dueLabel, type Assignment } from '../types'
+import { timeLabel, type Assignment } from '../types'
 import { SubmissionsList } from './SubmissionsList'
 
 export function AssignmentsPanel({ section }: { section: ClassDetail }) {
@@ -31,7 +31,7 @@ export function AssignmentsPanel({ section }: { section: ClassDetail }) {
             rows={assignments} rowKey={({ id }) => id} empty="No assignments yet."
             columns={[
               { header: 'Assignment', cell: ({ title }) => title },
-              { header: 'Due', cell: ({ due_at }) => dueLabel(due_at) },
+              { header: 'Due', cell: ({ due_at }) => timeLabel(due_at) },
               { header: 'Submitted', cell: (item) => `${submitted(item)} / ${section.students.length}` },
               {
                 header: 'Actions',

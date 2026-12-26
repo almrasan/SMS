@@ -63,7 +63,7 @@ class AssignmentController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'instructions' => ['nullable', 'string', 'max:10000'],
             'due_at' => ['required', 'date_format:Y-m-d\TH:i', ...$dueRules],
-        ]);
+        ], ['due_at.after' => 'The due date must be in the future.'], ['due_at' => 'due date']);
         $action = $assignment->exists ? 'assignment.updated' : 'assignment.created';
 
         DB::transaction(function () use ($request, $assignment, $data, $action) {

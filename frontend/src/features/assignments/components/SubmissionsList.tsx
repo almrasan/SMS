@@ -1,7 +1,7 @@
 import { DataTable } from '@/components/common/DataTable'
 import { DownloadButton } from '@/components/common/DownloadButton'
 import type { ClassStudent } from '@/features/classes/types'
-import type { Assignment } from '../types'
+import { timeLabel, type Assignment } from '../types'
 
 interface Props {
   assignment: Assignment
@@ -18,7 +18,7 @@ export function SubmissionsList({ assignment, students, endpoint }: Props) {
       rows={rows} rowKey={({ id }) => id} empty="No students have registered yet."
       columns={[
         { header: 'Student', cell: (row) => <>{row.name}<br /><span className="text-muted-foreground">{row.student_number}</span></> },
-        { header: 'Submitted', cell: ({ submission }) => (submission ? new Date(submission.updated_at).toLocaleString() : 'Not yet') },
+        { header: 'Submitted', cell: ({ submission }) => (submission ? timeLabel(submission.updated_at) : 'Not yet') },
         {
           header: 'File',
           cell: ({ student_number, submission }) => submission && (

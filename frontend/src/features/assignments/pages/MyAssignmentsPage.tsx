@@ -7,7 +7,7 @@ import { FileUploadForm } from '@/components/files/FileUploadForm'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useRecord } from '@/hooks/useApi'
-import { dueLabel, submissionTypes, type StudentAssignment } from '../types'
+import { submissionTypes, timeLabel, type StudentAssignment } from '../types'
 
 function status({ submission, is_open }: StudentAssignment) {
   if (submission) return <Badge>Submitted</Badge>
@@ -29,10 +29,10 @@ export function MyAssignmentsPage() {
                 <li key={id} className="grid gap-3 rounded-lg border p-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold break-words">{title}</h2>{status(assignment)}</div>
-                    <p className="text-sm text-muted-foreground">{assignment.class} · Due {dueLabel(due_at)}</p>
+                    <p className="text-sm text-muted-foreground">{assignment.class} · Due {timeLabel(due_at)}</p>
                   </div>
                   {instructions && <p className="text-sm break-words whitespace-pre-line">{instructions}</p>}
-                  {submission && <p className="text-sm break-all">{submission.original_name}, submitted {new Date(submission.updated_at).toLocaleString()}</p>}
+                  {submission && <p className="text-sm break-all">{submission.original_name}, submitted {timeLabel(submission.updated_at)}</p>}
                   <div className="flex flex-wrap gap-2">
                     {is_open && <Button onClick={() => setSubmitting(assignment)}>{submission ? 'Replace file' : 'Submit work'}</Button>}
                     {submission && <DownloadButton label="Download my file" url={`/student/assignments/${id}/submission/download`} filename={submission.original_name} />}

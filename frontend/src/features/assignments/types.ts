@@ -18,5 +18,6 @@ export interface StudentAssignment extends Omit<Assignment, 'submissions'> {
   submission: Submission | null
 }
 
-export const dueLabel = (dueAt: string) => dueAt.replace('T', ' ')
+/** For due dates and submission times. A due date has no time zone, so it is shown exactly as entered. */
+export const timeLabel = (value: string) => new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
 export const submissionTypes = ['.pdf', '.docx', '.pptx', '.xlsx', '.jpg', '.jpeg', '.png', '.zip']

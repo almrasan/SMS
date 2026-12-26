@@ -75,7 +75,7 @@ class AssignmentTest extends TestCase
 
     public function test_lecturer_manages_assignments(): void
     {
-        $this->as('lecturer')->postJson($this->url, $this->data(-1))->assertJsonValidationErrors('due_at');
+        $this->as('lecturer')->postJson($this->url, $this->data(-1))->assertJsonValidationErrors(['due_at' => 'The due date must be in the future.']);
         $id = $this->assignment();
         $this->getJson($this->url)->assertOk()->assertJsonPath('data.0.due_at', $this->data()['due_at'])->assertJsonPath('data.0.submissions', []);
         $this->putJson("$this->url/$id", ['title' => 'Report'] + $this->data(5))->assertOk()->assertJsonPath('data.due_at', $this->data(5)['due_at']);
