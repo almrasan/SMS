@@ -34,6 +34,17 @@ Demo accounts, created only in local and testing environments, all use the passw
 `super-admin@example.com`, `admin@example.com`, `registrar@example.com`, `academic-officer@example.com`,
 `finance-officer@example.com`, `lecturer@example.com`, `student@example.com`.
 
+## Sample data
+
+To fill a local installation with invented students, classes, attendance, results and fees, run in `backend/`:
+
+```sh
+php artisan db:seed --class=SampleDataSeeder
+```
+
+It only adds records, runs once, and does nothing in production. Sample accounts start with `sample.`, for example
+`sample.nimal.perera@example.com`, and use the password `password`.
+
 ## Staff roles
 
 | Role | Can open |

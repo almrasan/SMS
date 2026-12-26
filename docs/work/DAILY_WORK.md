@@ -62,4 +62,5 @@ Newest day first. Copy this for each new day:
 - Reports completed: 16 in total; new ones are assessments, outstanding balances, lecturers, assignments, tickets and user accounts; new filters are department, subject, class and student number
 - Admin dashboard: colourful design with a welcome banner, number tiles, seven charts and recent activity; each role sees its own areas only
 - New logo (frontend/public/logo.svg) in the sidebar, login page and browser tab; replace that file to use the institute's own logo
+- Sample data seed file (SampleDataSeeder) with 36 students, classes, attendance, results and fees
 - Next: ask the institute about the open decisions; prepare for going online
