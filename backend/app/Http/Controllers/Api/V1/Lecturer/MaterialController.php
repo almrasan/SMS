@@ -26,8 +26,7 @@ class MaterialController extends Controller
         $materials = $this->materials($request, $class);
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
-            // mimes checks the content, extensions the name; both must be allowed.
-            'file' => ['required', 'file', 'mimes:pdf,docx,pptx,xlsx,jpg,jpeg,png', 'extensions:pdf,docx,pptx,xlsx,jpg,jpeg,png', 'max:20480'],
+            'file' => PrivateFileService::rules(['pdf', 'docx', 'pptx', 'xlsx', 'jpg', 'jpeg', 'png'], 20),
         ]);
 
         return new JsonResource($this->files->store($materials, "learning-materials/$class", $data['file'], ['title' => $data['title']], $request->user()));

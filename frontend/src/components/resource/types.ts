@@ -12,7 +12,7 @@ export interface OptionSource {
 export interface Field {
   name: string
   label: string
-  type?: 'text' | 'email' | 'password' | 'number' | 'date' | 'time' | 'textarea' | 'checkbox' | 'select' | 'multiselect'
+  type?: 'text' | 'email' | 'password' | 'number' | 'date' | 'time' | 'datetime-local' | 'textarea' | 'checkbox' | 'select' | 'multiselect'
   options?: Option[] | OptionSource
   required?: boolean
   step?: string

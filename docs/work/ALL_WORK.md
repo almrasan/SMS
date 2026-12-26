@@ -7,7 +7,7 @@ Last updated: 2026-12-26
 
 ## Next task
 
-**Fees and payments** (section 3): get the institute's rules first. **Assignments and submissions** (section 4) can start meanwhile.
+**Fees and payments** (section 3): get the institute's rules first. **Support tickets** (section 4) can start meanwhile.
 
 ## To do
 
@@ -31,7 +31,7 @@ Last updated: 2026-12-26
 
 ### 4. Learning and support
 - [x] Learning materials (PDF, Word, PowerPoint, Excel, images, 20 MB)
-- [ ] Assignments and submissions
+- [x] Assignments and submissions (replace until the due date, no late work)
 - [ ] Support tickets
 - [ ] In-app notifications
 
@@ -57,6 +57,7 @@ Last updated: 2026-12-26
 
 ## Decisions needed from the institute
 
+- [ ] Late assignments: refused now; lecturers can extend the due date for the whole class
 - [ ] Grade scale and percentages (the current scale is only a sample)
 - [ ] Repeated subjects: every attempt counts towards CGPA now
 - [ ] Attendance: minimum percentage and who may correct it

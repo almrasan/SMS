@@ -3,9 +3,11 @@
 use App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\AnnouncementFeedController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\Lecturer\AssignmentController as LecturerAssignmentController;
 use App\Http\Controllers\Api\V1\Lecturer\ClassController;
 use App\Http\Controllers\Api\V1\Lecturer\MaterialController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
+use App\Http\Controllers\Api\V1\Student\AssignmentController as StudentAssignmentController;
 use App\Http\Controllers\Api\V1\Student\StudentPortalController;
 use Illuminate\Support\Facades\Route;
 
@@ -103,6 +105,11 @@ Route::prefix('v1')->group(function () {
                 Route::post('{class}/materials', [MaterialController::class, 'store'])->middleware('throttle:30,1');
                 Route::get('{class}/materials/{material}/download', [MaterialController::class, 'download']);
                 Route::delete('{class}/materials/{material}', [MaterialController::class, 'destroy']);
+                Route::get('{class}/assignments', [LecturerAssignmentController::class, 'index']);
+                Route::post('{class}/assignments', [LecturerAssignmentController::class, 'store']);
+                Route::put('{class}/assignments/{assignment}', [LecturerAssignmentController::class, 'update']);
+                Route::delete('{class}/assignments/{assignment}', [LecturerAssignmentController::class, 'destroy']);
+                Route::get('{class}/assignments/{assignment}/submissions/{submission}/download', [LecturerAssignmentController::class, 'download']);
                 Route::post('{class}/results/submit', [ClassController::class, 'submitResults']);
             });
 
@@ -112,6 +119,9 @@ Route::prefix('v1')->group(function () {
                 Route::get('documents/{document}/download', [StudentPortalController::class, 'downloadDocument'])->whereNumber('document');
                 Route::get('materials', [StudentPortalController::class, 'materials']);
                 Route::get('materials/{material}/download', [StudentPortalController::class, 'downloadMaterial'])->whereNumber('material');
+                Route::get('assignments', [StudentAssignmentController::class, 'index']);
+                Route::post('assignments/{assignment}/submission', [StudentAssignmentController::class, 'submit'])->whereNumber('assignment')->middleware('throttle:20,1');
+                Route::get('assignments/{assignment}/submission/download', [StudentAssignmentController::class, 'download'])->whereNumber('assignment');
                 Route::get('registrations', [StudentPortalController::class, 'registrations']);
                 Route::post('registrations', [StudentPortalController::class, 'register']);
                 Route::delete('registrations/{enrolment}', [StudentPortalController::class, 'drop']);

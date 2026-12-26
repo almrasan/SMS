@@ -55,6 +55,6 @@ Newest day first. Copy this for each new day:
 
 ### 2026-12-26
 - Plan: build the main system from the project report
-- Done: project setup, academic modules, results and GPA, reports, password reset, staff roles, Git, student documents, learning materials (54 backend tests pass)
+- Done: project setup, academic modules, results and GPA, reports, password reset, staff roles, Git, student documents, learning materials, assignments (59 backend tests pass)
 - Problems: none open
-- Next: ask the institute about fee rules and staff roles; start assignments and submissions
+- Next: ask the institute about fee rules and staff roles; start support tickets

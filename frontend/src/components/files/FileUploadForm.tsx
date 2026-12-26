@@ -11,7 +11,7 @@ interface Props {
   accept: string[]
   maxMb: number
   /** Extra named inputs sent with the file. */
-  children: ReactNode
+  children?: ReactNode
   onDone?: () => void
 }
 

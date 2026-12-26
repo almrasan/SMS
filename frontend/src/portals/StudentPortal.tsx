@@ -1,6 +1,7 @@
-import { BookOpen, CalendarCheck, ClipboardList, FileCheck, Files, LayoutDashboard, UserCog } from 'lucide-react'
+import { BookOpen, CalendarCheck, ClipboardList, FileCheck, Files, FileUp, LayoutDashboard, UserCog } from 'lucide-react'
 import { PortalLayout } from '@/components/layout/PortalLayout'
 import type { PortalPage } from '@/components/layout/types'
+import { MyAssignmentsPage } from '@/features/assignments/pages/MyAssignmentsPage'
 import { AccountPage } from '@/features/auth/pages/AccountPage'
 import { portals } from '@/features/auth/portals'
 import { MyDocumentsPage } from '@/features/documents/pages/MyDocumentsPage'
@@ -14,6 +15,7 @@ const pages: PortalPage[] = [
   { path: '', label: 'Home', icon: LayoutDashboard, element: <ProfilePage /> },
   { path: 'registration', label: 'Registration', icon: ClipboardList, element: <RegistrationPage /> },
   { path: 'materials', label: 'Materials', icon: BookOpen, element: <MyMaterialsPage /> },
+  { path: 'assignments', label: 'Assignments', icon: FileUp, element: <MyAssignmentsPage /> },
   { path: 'attendance', label: 'Attendance', icon: CalendarCheck, element: <AttendancePage /> },
   { path: 'results', label: 'Results', icon: FileCheck, element: <MyResultsPage /> },
   { path: 'documents', label: 'Documents', icon: Files, element: <MyDocumentsPage /> },

@@ -26,8 +26,7 @@ class StudentDocumentController extends Controller
     {
         $data = $request->validate([
             'type' => ['required', Rule::in(StudentDocument::TYPES)],
-            // mimes checks the content, extensions the name; both must be allowed.
-            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'extensions:pdf,jpg,jpeg,png', 'max:5120'],
+            'file' => PrivateFileService::rules(['pdf', 'jpg', 'jpeg', 'png'], 5),
         ]);
 
         return new JsonResource($this->files->store(

@@ -49,7 +49,7 @@ existing installation, run `php artisan db:seed --class=RolePermissionSeeder` in
 
 ## Uploaded files
 
-Student documents and learning materials are kept in `backend/storage/app/private`, never in a public folder, and are sent only after an access check.
+Student documents, learning materials and assignment submissions are kept in `backend/storage/app/private`, never in a public folder, and are sent only after an access check.
 Uploads and deletions are recorded in the audit log, and so are downloads of student documents. Back this folder up together with the database.
 
 ## Email
