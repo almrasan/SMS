@@ -39,7 +39,7 @@ Demo accounts, created only in local and testing environments, all use the passw
 | Role | Can open |
 |---|---|
 | Super Admin | Everything, and is the only role that can manage staff accounts and roles |
-| Admin | Everything except staff accounts |
+| Admin | Everything except staff accounts, including support tickets |
 | Registrar | Admissions, students, student documents and their reports |
 | Academic Officer | Academic setup, classes, results, grade scales and their reports; lecturers are view only |
 | Finance Officer | Dashboard only, until fees are built |

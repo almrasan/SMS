@@ -11,11 +11,13 @@ interface Summary {
   programmes?: number
   pending_admissions?: number
   submitted_results?: number
+  open_tickets?: number
 }
 
 const cards = [
   { name: 'pending_admissions', label: 'Admissions awaiting review', to: '/admin/admissions' },
   { name: 'submitted_results', label: 'Results awaiting approval', to: '/admin/results' },
+  { name: 'open_tickets', label: 'Support tickets not closed', to: '/admin/tickets' },
   { name: 'students', label: 'Active students', to: '/admin/students' },
   { name: 'lecturers', label: 'Lecturers', to: '/admin/lecturers' },
   { name: 'programmes', label: 'Active programmes', to: '/admin/programmes' },

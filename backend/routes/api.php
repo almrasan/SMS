@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\Lecturer\MaterialController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\Student\AssignmentController as StudentAssignmentController;
 use App\Http\Controllers\Api\V1\Student\StudentPortalController;
+use App\Http\Controllers\Api\V1\TicketController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -26,6 +27,13 @@ Route::prefix('v1')->group(function () {
             Route::put('auth/password', [AuthController::class, 'changePassword'])->middleware('throttle:6,1');
             Route::get('announcements', AnnouncementFeedController::class);
 
+            Route::prefix('tickets')->middleware('permission:access-lecturer-portal|access-student-portal')->group(function () {
+                Route::get('/', [TicketController::class, 'index']);
+                Route::post('/', [TicketController::class, 'store'])->middleware('throttle:10,1');
+                Route::get('{ticket}', [TicketController::class, 'show'])->whereNumber('ticket');
+                Route::post('{ticket}/messages', [TicketController::class, 'reply'])->whereNumber('ticket')->middleware('throttle:20,1');
+            });
+
             Route::prefix('admin')->middleware('permission:access-admin-portal')->group(function () {
                 Route::get('dashboard', Admin\DashboardController::class);
                 // Each report checks its own permission.
@@ -35,6 +43,13 @@ Route::prefix('v1')->group(function () {
 
                 Route::get('audit-logs', Admin\AuditLogController::class)->middleware('permission:view-audit-log');
                 Route::apiResource('announcements', Admin\AnnouncementController::class)->middleware('permission:manage-announcements');
+
+                Route::prefix('tickets')->middleware('permission:manage-tickets')->group(function () {
+                    Route::get('/', [Admin\TicketController::class, 'index']);
+                    Route::get('{ticket}', [Admin\TicketController::class, 'show']);
+                    Route::post('{ticket}/messages', [Admin\TicketController::class, 'reply']);
+                    Route::put('{ticket}/status', [Admin\TicketController::class, 'status']);
+                });
 
                 Route::middleware('permission:manage-users')->group(function () {
                     Route::get('users', [Admin\UserController::class, 'index']);

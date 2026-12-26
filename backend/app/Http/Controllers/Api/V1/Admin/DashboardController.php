@@ -9,6 +9,7 @@ use App\Models\Lecturer;
 use App\Models\Programme;
 use App\Models\Semester;
 use App\Models\Student;
+use App\Models\SupportTicket;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -31,6 +32,9 @@ class DashboardController extends Controller
                 'submitted_results' => ClassSection::where('results_status', 'submitted')->count(),
                 'lecturers' => Lecturer::count(),
                 'programmes' => Programme::where('is_active', true)->count(),
+            ] : []),
+            ...($user->can('manage-tickets') ? [
+                'open_tickets' => SupportTicket::where('status', '!=', 'closed')->count(),
             ] : []),
         ]]);
     }

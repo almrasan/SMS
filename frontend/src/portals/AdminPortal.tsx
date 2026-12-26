@@ -1,4 +1,4 @@
-import { Book, BookOpen, Building2, Calendar, CalendarRange, ClipboardList, FileCheck, FileText, GraduationCap, History, Landmark, LayoutDashboard, ListTree, Megaphone, Presentation, Scale, School, UserCog, Users } from 'lucide-react'
+import { Book, BookOpen, Building2, Calendar, CalendarRange, ClipboardList, FileCheck, FileText, GraduationCap, History, Landmark, LayoutDashboard, LifeBuoy, ListTree, Megaphone, Presentation, Scale, School, UserCog, Users } from 'lucide-react'
 import { PortalLayout } from '@/components/layout/PortalLayout'
 import type { PortalPage } from '@/components/layout/types'
 import { AcademicYearsPage } from '@/features/academics/pages/AcademicYearsPage'
@@ -22,6 +22,8 @@ import { UsersPage } from '@/features/people/pages/UsersPage'
 import { ReportsPage } from '@/features/reports/pages/ReportsPage'
 import { GradeScalesPage } from '@/features/results/pages/GradeScalesPage'
 import { ResultsPage } from '@/features/results/pages/ResultsPage'
+import { AdminTicketsPage } from '@/features/support/pages/AdminTicketsPage'
+import { TicketPage } from '@/features/support/pages/TicketPage'
 
 const pages: PortalPage[] = [
   { path: '', label: 'Dashboard', icon: LayoutDashboard, element: <AdminDashboardPage /> },
@@ -41,6 +43,8 @@ const pages: PortalPage[] = [
   { path: 'reports', permissions: ['manage-admissions', 'manage-academics', 'view-audit-log'], label: 'Reports', icon: FileText, element: <ReportsPage /> },
   { path: 'grade-scales', permissions: ['manage-academics'], label: 'Grade scales', icon: Scale, element: <GradeScalesPage /> },
   { path: 'announcements', permissions: ['manage-announcements'], label: 'Announcements', icon: Megaphone, element: <AnnouncementsPage /> },
+  { path: 'tickets', permissions: ['manage-tickets'], label: 'Support tickets', icon: LifeBuoy, element: <AdminTicketsPage /> },
+  { path: 'tickets/:id', permissions: ['manage-tickets'], element: <TicketPage api="/admin/tickets" back="/admin/tickets" canManage /> },
   { path: 'users', permissions: ['manage-users'], label: 'Users', icon: Users, element: <UsersPage /> },
   { path: 'audit-log', permissions: ['view-audit-log'], label: 'Audit log', icon: History, element: <AuditLogPage /> },
   { path: 'account', label: 'Account', icon: UserCog, element: <AccountPage /> },

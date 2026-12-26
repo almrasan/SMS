@@ -7,7 +7,7 @@ Last updated: 2026-12-26
 
 ## Next task
 
-**Fees and payments** (section 3): get the institute's rules first. **Support tickets** (section 4) can start meanwhile.
+**Fees and payments** (section 3): get the institute's rules first. **In-app notifications** (section 4) can start meanwhile.
 
 ## To do
 
@@ -32,7 +32,7 @@ Last updated: 2026-12-26
 ### 4. Learning and support
 - [x] Learning materials (PDF, Word, PowerPoint, Excel, images, 20 MB)
 - [x] Assignments and submissions (replace until the due date, no late work)
-- [ ] Support tickets
+- [x] Support tickets (students and lecturers ask, Admin and Super Admin answer)
 - [ ] In-app notifications
 
 ### 5. Before going online

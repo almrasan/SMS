@@ -14,7 +14,7 @@ class StaffRoleTest extends TestCase
 
     private const LISTS = [
         'faculties', 'departments', 'programmes', 'subjects', 'curriculums', 'curriculum-subjects', 'academic-years', 'semesters',
-        'lecturers', 'students', 'admissions', 'class-sections', 'grade-scales', 'announcements', 'users', 'audit-logs',
+        'lecturers', 'students', 'admissions', 'class-sections', 'grade-scales', 'announcements', 'users', 'audit-logs', 'tickets',
     ];
 
     private const REPORTS = ['students', 'admissions', 'class-lists', 'attendance', 'performance', 'results', 'gpa', 'audit'];
@@ -69,8 +69,8 @@ class StaffRoleTest extends TestCase
         $academic = ['submitted_results', 'lecturers', 'programmes'];
 
         return [
-            'super admin' => ['super-admin', self::LISTS, self::REPORTS, [...$people, ...$academic]],
-            'admin' => ['admin', self::LISTS, self::REPORTS, [...$people, ...$academic]],
+            'super admin' => ['super-admin', self::LISTS, self::REPORTS, [...$people, ...$academic, 'open_tickets']],
+            'admin' => ['admin', self::LISTS, self::REPORTS, [...$people, ...$academic, 'open_tickets']],
             'registrar' => ['registrar', ['programmes', 'academic-years', 'students', 'admissions'], ['students', 'admissions'], $people],
             'academic officer' => [
                 'academic-officer',

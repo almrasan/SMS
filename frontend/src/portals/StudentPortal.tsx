@@ -1,4 +1,4 @@
-import { BookOpen, CalendarCheck, ClipboardList, FileCheck, Files, FileUp, LayoutDashboard, UserCog } from 'lucide-react'
+import { BookOpen, CalendarCheck, ClipboardList, FileCheck, Files, FileUp, LayoutDashboard, LifeBuoy, UserCog } from 'lucide-react'
 import { PortalLayout } from '@/components/layout/PortalLayout'
 import type { PortalPage } from '@/components/layout/types'
 import { MyAssignmentsPage } from '@/features/assignments/pages/MyAssignmentsPage'
@@ -10,6 +10,8 @@ import { AttendancePage } from '@/features/student/pages/AttendancePage'
 import { MyResultsPage } from '@/features/student/pages/MyResultsPage'
 import { ProfilePage } from '@/features/student/pages/ProfilePage'
 import { RegistrationPage } from '@/features/student/pages/RegistrationPage'
+import { MyTicketsPage } from '@/features/support/pages/MyTicketsPage'
+import { TicketPage } from '@/features/support/pages/TicketPage'
 
 const pages: PortalPage[] = [
   { path: '', label: 'Home', icon: LayoutDashboard, element: <ProfilePage /> },
@@ -19,6 +21,8 @@ const pages: PortalPage[] = [
   { path: 'attendance', label: 'Attendance', icon: CalendarCheck, element: <AttendancePage /> },
   { path: 'results', label: 'Results', icon: FileCheck, element: <MyResultsPage /> },
   { path: 'documents', label: 'Documents', icon: Files, element: <MyDocumentsPage /> },
+  { path: 'support', label: 'Support', icon: LifeBuoy, element: <MyTicketsPage /> },
+  { path: 'support/:id', element: <TicketPage api="/tickets" back="/student/support" /> },
   { path: 'account', label: 'Account', icon: UserCog, element: <AccountPage /> },
 ]
 

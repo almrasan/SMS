@@ -24,8 +24,8 @@ class User extends Authenticatable
      * After a change here, run: php artisan db:seed --class=RolePermissionSeeder
      */
     public const STAFF_ROLES = [
-        'super-admin' => ['access-admin-portal', 'manage-staff', 'manage-users', 'view-audit-log', 'manage-announcements', 'manage-admissions', 'manage-academics'],
-        'admin' => ['access-admin-portal', 'manage-users', 'view-audit-log', 'manage-announcements', 'manage-admissions', 'manage-academics'],
+        'super-admin' => ['access-admin-portal', 'manage-staff', 'manage-users', 'view-audit-log', 'manage-announcements', 'manage-tickets', 'manage-admissions', 'manage-academics'],
+        'admin' => ['access-admin-portal', 'manage-users', 'view-audit-log', 'manage-announcements', 'manage-tickets', 'manage-admissions', 'manage-academics'],
         'registrar' => ['access-admin-portal', 'manage-admissions'],
         'academic-officer' => ['access-admin-portal', 'manage-academics'],
         // Only the dashboard until the fees module exists.
