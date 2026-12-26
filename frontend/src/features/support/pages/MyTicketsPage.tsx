@@ -23,7 +23,7 @@ export function MyTicketsPage() {
           <DataTable
             rows={tickets} rowKey={({ id }) => id} empty="You have no tickets."
             columns={[
-              { header: 'Subject', cell: (row) => <Link className="font-medium break-words whitespace-normal underline underline-offset-4" to={String(row.id)}>{row.subject}</Link> },
+              { header: 'Subject', cell: (row) => <Link className="font-medium break-words whitespace-normal text-primary underline-offset-4 hover:underline" to={String(row.id)}>{row.subject}</Link> },
               { header: 'Category', cell: (row) => categoryLabel(row.category) },
               { header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
               { header: 'Last activity', cell: (row) => timeLabel(row.updated_at) },

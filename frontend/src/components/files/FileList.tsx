@@ -22,7 +22,7 @@ const fileSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.ceil(bytes / 
 export function FileList<T extends StoredFile>({ files, endpoint, title, empty, canDelete = false }: Props<T>) {
   if (files.length === 0) return <p className="text-sm text-muted-foreground">{empty}</p>
   return (
-    <ul className="divide-y rounded-lg border">
+    <ul className="divide-y rounded-xl border bg-card">
       {files.map((file) => (
         <li key={file.id} className="flex flex-wrap items-center gap-2 p-3">
           <div className="min-w-0 flex-1 basis-48">

@@ -2,6 +2,7 @@ import { ResourcePage } from '@/components/resource/ResourcePage'
 import { Link } from 'react-router'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { programmeOptions } from '../options'
 import type { Curriculum } from '../types'
 
@@ -19,7 +20,7 @@ export function CurriculumsPage() {
         { name: 'version', label: 'Version' },
         { name: 'is_active', label: 'Active (used for new students)', type: 'checkbox', defaultValue: true },
       ]}
-      rowActions={(row) => <Link className={buttonVariants({ size: 'sm', variant: 'outline' })} to={String(row.id)}>Subjects</Link>}
+      rowActions={(row) => <Link className={cn(buttonVariants({ size: 'sm', variant: 'outline' }))} to={String(row.id)}>Subjects</Link>}
     />
   )
 }

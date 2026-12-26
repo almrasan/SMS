@@ -40,6 +40,7 @@ class UserController extends Controller
     {
         abort_if($user->is($request->user()), 409, 'You cannot change your own role.');
         abort_unless($user->isStaff(), 409, 'Only staff accounts can be edited here.');
+        $this->protectStaff($request, $user);
 
         return $this->saveStaff($request, $user);
     }
@@ -75,10 +76,21 @@ class UserController extends Controller
         return response()->json(['data' => ['password' => $password]]);
     }
 
-    /** Without this, an administrator could take over a super admin's account. */
+    /** Without this, an administrator could take over a super admin's account. See also assignableRoles(). */
     private function protectStaff(Request $request, User $user): void
     {
-        abort_if($user->isStaff() && ! $request->user()->can('manage-staff'), 403, 'Only a super admin can manage staff accounts.');
+        abort_if($user->isStaff() && ! $request->user()->can('manage-staff'), 403, 'You cannot manage staff accounts.');
+        abort_if($user->hasRole('super-admin') && ! $request->user()->hasRole('super-admin'), 403, 'Only a super admin can manage this account.');
+    }
+
+    /**
+     * Only a super admin can make another one.
+     *
+     * @return array<int, string>
+     */
+    private function assignableRoles(User $actor): array
+    {
+        return array_values(array_diff(array_keys(User::STAFF_ROLES), $actor->hasRole('super-admin') ? [] : ['super-admin']));
     }
 
     private function saveStaff(Request $request, User $user): JsonResource
@@ -86,7 +98,7 @@ class UserController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user)],
-            'role' => ['required', Rule::in(array_keys(User::STAFF_ROLES))],
+            'role' => ['required', Rule::in($this->assignableRoles($request->user()))],
         ]);
         $action = $user->exists ? 'user.updated' : 'user.created';
 

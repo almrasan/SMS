@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { ActionButton } from '@/components/common/ActionButton'
 import { DataTable, type Column } from '@/components/common/DataTable'
@@ -89,10 +89,13 @@ export function ResourcePage<T extends { id: number }>({
       </PageHeader>
 
       <div className="mb-4 flex flex-wrap gap-3">
-        <Input
-          type="search" aria-label={`Search ${title.toLowerCase()}`} placeholder="Search…" className="max-w-xs"
-          value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }}
-        />
+        <div className="relative w-full sm:w-80">
+          <Search aria-hidden className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground" />
+          <Input
+            type="search" aria-label={`Search ${title.toLowerCase()}`} placeholder={`Search ${title.toLowerCase()}`} className="pl-9"
+            value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }}
+          />
+        </div>
         {filter && (
           <NativeSelect aria-label={filter.label} value={filterValue} onChange={(event) => { setFilterValue(event.target.value); setPage(1) }}>
             <NativeSelectOption value="">{filter.label}: all</NativeSelectOption>
@@ -104,7 +107,10 @@ export function ResourcePage<T extends { id: number }>({
       <QueryState query={query}>
         {({ data, meta }) => (
           <>
-            <DataTable columns={[...columns, actions]} rows={data} rowKey={({ id }) => id} />
+            <DataTable
+              columns={[...columns, actions]} rows={data} rowKey={({ id }) => id}
+              empty={search || filterValue ? 'Nothing matches. Try another search or filter.' : `No ${title.toLowerCase()} yet.`}
+            />
             <Pagination meta={meta} onChange={setPage} />
           </>
         )}

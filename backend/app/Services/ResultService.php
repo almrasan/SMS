@@ -177,7 +177,23 @@ class ResultService
             $locked->results_status = $to;
             $locked->save();
             AuditLog::record("results.{$to}", $actor, $locked, array_filter(['from' => $from, 'note' => $locked->results_note]));
+            $this->notify($locked, $actor, $to);
         });
+    }
+
+    private function notify(ClassSection $section, User $actor, string $status): void
+    {
+        $class = "{$section->subject->code} ({$section->code})";
+        if ($status === 'submitted') {
+            Notifier::staff('manage-academics', $actor, "Results waiting for approval: $class", '/admin/results');
+
+            return;
+        }
+        $change = ['draft' => 'returned for correction', 'approved' => 'approved', 'published' => 'published'][$status];
+        Notifier::user($section->lecturer->user, "Results $change: $class", "/lecturer/classes/{$section->id}");
+        if ($status === 'published') {
+            Notifier::students($section, "Results published: {$section->subject->code}", '/student/results');
+        }
     }
 
     private function fail(string $message): never

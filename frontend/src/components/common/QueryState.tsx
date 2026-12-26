@@ -11,5 +11,10 @@ interface Props<T> {
 export function QueryState<T>({ query, children }: Props<T>) {
   if (query.data !== undefined) return <>{children(query.data)}</>
   if (query.error) return <ErrorMessage error={query.error} />
-  return <p role="status" className="text-sm text-muted-foreground">Loading…</p>
+  return (
+    <div role="status" className="grid gap-3">
+      <span className="sr-only">Loading…</span>
+      {['w-2/5', 'w-full', 'w-full', 'w-4/5'].map((width, index) => <div key={index} className={`h-10 animate-pulse rounded-lg bg-foreground/5 motion-reduce:animate-none ${width}`} />)}
+    </div>
+  )
 }

@@ -38,11 +38,11 @@ Demo accounts, created only in local and testing environments, all use the passw
 
 | Role | Can open |
 |---|---|
-| Super Admin | Everything, and is the only role that can manage staff accounts and roles |
-| Admin | Everything except staff accounts, including support tickets |
+| Super Admin | Everything, and is the only role that can manage Super Admin accounts |
+| Admin | Everything, including staff accounts, except Super Admin accounts |
 | Registrar | Admissions, students, student documents and their reports |
 | Academic Officer | Academic setup, classes, results, grade scales and their reports; lecturers are view only |
-| Finance Officer | Dashboard only, until fees are built |
+| Finance Officer | Fee structures, invoices, payments and their reports |
 
 Access is defined in `STAFF_ROLES` in `backend/app/Models/User.php`. After changing it, or when updating an
 existing installation, run `php artisan db:seed --class=RolePermissionSeeder` in `backend/`.

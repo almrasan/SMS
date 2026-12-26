@@ -24,4 +24,9 @@ class Lecturer extends Model
     {
         return $this->hasMany(ClassSection::class);
     }
+
+    public function qualifications(): HasMany
+    {
+        return $this->hasMany(LecturerQualification::class);
+    }
 }

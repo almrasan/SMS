@@ -11,14 +11,19 @@ const isStaff = (row: UserRow) => row.roles.some(({ name }) => staffRoles.some((
 export function UsersPage() {
   const { data: me } = useUser()
   const canManageStaff = !!me?.permissions.includes('manage-staff')
+  const isSuperAdmin = !!me?.roles.includes('super-admin')
+  /** The API refuses the rest: only a super admin can manage another one. */
+  const canManage = (row: UserRow) =>
+    row.id !== me?.id && (!isStaff(row) || (canManageStaff && (isSuperAdmin || !row.roles.some(({ name }) => name === 'super-admin'))))
   return (
     <ResourcePage<UserRow>
-      title="Users" singular="staff account" endpoint="/admin/users" description={`Sign-in accounts for all portals.${canManageStaff ? ' After adding a staff account, issue its password here.' : ' Only a Super Admin can change staff accounts.'}`}
-      canCreate={canManageStaff} canEdit={(row) => canManageStaff && isStaff(row) && row.id !== me?.id} canDelete={() => false}
+      title="Users" singular="staff account" endpoint="/admin/users" 
+      description="Add office staff and admins here, then issue their password. Add lecturers on the Lecturers page; students get an account when their admission is approved."
+      canCreate={canManageStaff} canEdit={(row) => isStaff(row) && canManage(row)} canDelete={() => false}
       fields={[
         { name: 'name', label: 'Full name' },
         { name: 'email', label: 'Email', type: 'email' },
-        { name: 'role', label: 'Role', type: 'select', options: staffRoles },
+        { name: 'role', label: 'Role', type: 'select', options: staffRoles.filter(({ value }) => isSuperAdmin || value !== 'super-admin') },
       ]}
       toForm={(row) => ({ role: row.roles[0]?.name ?? '' })}
       columns={[
@@ -27,7 +32,7 @@ export function UsersPage() {
         { header: 'Role', cell: (row) => <span className="capitalize">{row.roles.map(({ name }) => roleLabel(name)).join(', ')}</span> },
         { header: 'Status', cell: (row) => <StatusBadge status={row.is_active ? 'active' : 'inactive'} /> },
       ]}
-      rowActions={(row) => row.id !== me?.id && (canManageStaff || !isStaff(row)) && (
+      rowActions={(row) => canManage(row) && (
         <>
           <IssuePasswordButton user={row} />
           <ActionButton

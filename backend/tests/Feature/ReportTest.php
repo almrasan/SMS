@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\ClassSection;
 use App\Models\CourseResult;
+use App\Models\Department;
 use App\Models\GradeScale;
 use App\Models\Semester;
 use App\Models\Student;
@@ -45,6 +46,7 @@ class ReportTest extends TestCase
     public function test_every_report_previews_and_exports(): void
     {
         foreach (array_keys(ReportService::REPORTS) as $key) {
+            $this->travel(1)->minutes(); // Downloads are limited per minute.
             $report = $this->getJson("/api/v1/admin/reports/$key")->assertOk()->json('data');
             foreach ($report['rows'] as $row) {
                 $this->assertCount(count($report['columns']), $row, $key);
@@ -83,6 +85,66 @@ class ReportTest extends TestCase
         $this->getJson('/api/v1/admin/reports/audit?from=2026-02-02&to=2026-02-01')->assertUnprocessable();
         $this->getJson('/api/v1/admin/reports/audit?to=2026-02-01')->assertOk();
         $this->getJson('/api/v1/admin/reports/unknown')->assertNotFound();
+    }
+
+    public function test_class_subject_department_and_student_filters(): void
+    {
+        $total = fn (string $query) => $this->getJson("/api/v1/admin/reports/$query")->assertOk()->json('data.total');
+        $section = ClassSection::whereRelation('subject', 'code', 'CS101')->firstOrFail();
+        $student = Student::firstOrFail();
+        $department = $student->activeEnrolment->programme->department;
+        $other = Department::create(['faculty_id' => $department->faculty_id, 'code' => 'X', 'name' => 'Other']);
+
+        foreach (['attendance' => 3, 'class-lists' => 3, 'results' => 2] as $report => $all) {
+            $this->assertSame($all, $total($report), $report);
+            $this->assertSame(1, $total("$report?class_section_id={$section->id}"), $report);
+            $this->assertSame(1, $total("$report?subject_id={$section->subject_id}"), $report);
+            $this->assertSame($all, $total("$report?department_id={$department->id}"), $report);
+            $this->assertSame(0, $total("$report?department_id={$other->id}"), $report);
+        }
+        foreach (['attendance' => 3, 'results' => 2, 'gpa' => 1] as $report => $all) {
+            $this->assertSame($all, $total("$report?student_number={$student->student_number}"));
+            $this->assertSame(0, $total("$report?student_number=%25"));
+        }
+        foreach (['students', 'gpa', 'lecturers'] as $report) {
+            $this->assertSame(1, $total("$report?department_id={$department->id}"), $report);
+            $this->assertSame(0, $total("$report?department_id={$other->id}"), $report);
+        }
+        $this->getJson("/api/v1/admin/reports/attendance?class_section_id={$section->id}")
+            ->assertJsonPath('data.filters.Class', 'CS101 '.$section->subject->name.' (A)')->assertJsonPath('data.rows.0.9', '100.00');
+    }
+
+    public function test_assessment_report_covers_published_classes_only(): void
+    {
+        $section = ClassSection::whereRelation('subject', 'code', 'CS101')->firstOrFail();
+        $exam = $section->assessments()->create(['name' => 'Final exam', 'weight' => 60, 'max_marks' => 80]);
+        $exam->marks()->create(['student_id' => Student::firstOrFail()->id, 'marks' => 50]);
+        $second = Student::create(['user_id' => User::factory()->create()->id, 'student_number' => 'T-1']);
+        $exam->marks()->create(['student_id' => $second->id, 'marks' => 9]);
+
+        $this->getJson('/api/v1/admin/reports/assessments')->assertJsonPath('data.total', 0);
+        $section->forceFill(['results_status' => 'published'])->save();
+        // 59 / 160, 50 / 80 and 9 / 80
+        $row = $this->getJson('/api/v1/admin/reports/assessments')->assertJsonPath('data.total', 1)->json('data.rows.0');
+        $this->assertSame(['Final exam', '60.00', '80.00', 2, '36.88', '62.50', '11.25'], array_slice($row, 2));
+    }
+
+    public function test_assignment_lecturer_ticket_and_user_reports(): void
+    {
+        $section = ClassSection::whereRelation('subject', 'code', 'CS101')->firstOrFail();
+        $section->assignments()->create(['title' => 'Essay', 'due_at' => now()->addDay()]);
+        $row = $this->getJson('/api/v1/admin/reports/assignments')->json('data.rows.0');
+        $this->assertSame([1, 0, 1], array_slice($row, 4));
+
+        $row = $this->getJson('/api/v1/admin/reports/lecturers')->json('data.rows.0');
+        $this->assertSame([3, 3], array_slice($row, 6));
+
+        $this->as('student')->postJson('/api/v1/tickets', ['subject' => 'Help', 'category' => 'other', 'body' => 'private words'])->assertCreated();
+        $this->as('admin')->getJson('/api/v1/admin/reports/tickets?ticket_status=open')->assertJsonPath('data.total', 1)->assertDontSee('private words');
+        $this->getJson('/api/v1/admin/reports/tickets?ticket_status=closed')->assertJsonPath('data.total', 0);
+
+        User::where('email', 'student@example.com')->update(['is_active' => false]);
+        $this->getJson('/api/v1/admin/reports/users?account_status=inactive')->assertJsonPath('data.total', 1)->assertJsonPath('data.rows.0.2', 'Student');
     }
 
     public function test_excel_never_contains_formulas_from_names(): void

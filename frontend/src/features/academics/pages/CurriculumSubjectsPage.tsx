@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { BackLink } from '@/components/common/BackLink'
 import { QueryState } from '@/components/common/QueryState'
 import { ResourcePage } from '@/components/resource/ResourcePage'
 import { useRecord } from '@/hooks/useApi'
@@ -10,7 +11,7 @@ export function CurriculumSubjectsPage() {
   const curriculum = useRecord<Curriculum>(`/admin/curriculums/${id}`)
   return (
     <>
-      <Link to="/admin/curriculums" className="mb-3 inline-block text-sm underline underline-offset-4">All curriculums</Link>
+      <BackLink to="/admin/curriculums">All curriculums</BackLink>
       <QueryState query={curriculum}>
         {(data) => (
           <ResourcePage<CurriculumSubject>

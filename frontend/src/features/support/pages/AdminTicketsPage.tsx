@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { StatusBadge } from '@/components/common/StatusBadge'
 import { ResourcePage } from '@/components/resource/ResourcePage'
 import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { categoryLabel, statuses, timeLabel, type AdminTicketRow } from '../types'
 
 export function AdminTicketsPage() {
@@ -17,7 +18,7 @@ export function AdminTicketsPage() {
         { header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
         { header: 'Last activity', cell: (row) => timeLabel(row.updated_at) },
       ]}
-      rowActions={(row) => <Link className={buttonVariants({ size: 'sm', variant: 'outline' })} to={String(row.id)}>View</Link>}
+      rowActions={(row) => <Link className={cn(buttonVariants({ size: 'sm', variant: 'outline' }))} to={String(row.id)}>View</Link>}
     />
   )
 }

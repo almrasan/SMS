@@ -55,6 +55,11 @@ Newest day first. Copy this for each new day:
 
 ### 2026-12-26
 - Plan: build the main system from the project report
-- Done: project setup, academic modules, results and GPA, reports, password reset, staff roles, Git, student documents, learning materials, assignments, support tickets (63 backend tests pass); staff roles, documents, materials, assignments and tickets checked in a browser
+- Done: project setup, academic modules, results and GPA, reports, password reset, staff roles, Git, student documents, learning materials, assignments, support tickets, notifications, fees and payments, lecturer qualifications (73 backend tests pass); new pages checked in a browser
 - Problems: none open
-- Next: ask the institute about fee rules and staff roles; start in-app notifications
+- Redesigned all pages: fixed sidebar with grouped menu, fixed top bar, slide-in phone menu, tables that fit phones, new login page; every page checked at computer, tablet and phone width
+- Admin can now manage staff accounts (not Super Admins)
+- Reports completed: 16 in total; new ones are assessments, outstanding balances, lecturers, assignments, tickets and user accounts; new filters are department, subject, class and student number
+- Admin dashboard: colourful design with a welcome banner, number tiles, seven charts and recent activity; each role sees its own areas only
+- New logo (frontend/public/logo.svg) in the sidebar, login page and browser tab; replace that file to use the institute's own logo
+- Next: ask the institute about the open decisions; prepare for going online

@@ -6,8 +6,10 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\Lecturer\AssignmentController as LecturerAssignmentController;
 use App\Http\Controllers\Api\V1\Lecturer\ClassController;
 use App\Http\Controllers\Api\V1\Lecturer\MaterialController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PasswordResetController;
 use App\Http\Controllers\Api\V1\Student\AssignmentController as StudentAssignmentController;
+use App\Http\Controllers\Api\V1\Student\FeeController;
 use App\Http\Controllers\Api\V1\Student\StudentPortalController;
 use App\Http\Controllers\Api\V1\TicketController;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +28,8 @@ Route::prefix('v1')->group(function () {
             Route::get('auth/me', [AuthController::class, 'me']);
             Route::put('auth/password', [AuthController::class, 'changePassword'])->middleware('throttle:6,1');
             Route::get('announcements', AnnouncementFeedController::class);
+            Route::get('notifications', [NotificationController::class, 'index']);
+            Route::post('notifications/read', [NotificationController::class, 'read']);
 
             Route::prefix('tickets')->middleware('permission:access-lecturer-portal|access-student-portal')->group(function () {
                 Route::get('/', [TicketController::class, 'index']);
@@ -36,6 +40,7 @@ Route::prefix('v1')->group(function () {
 
             Route::prefix('admin')->middleware('permission:access-admin-portal')->group(function () {
                 Route::get('dashboard', Admin\DashboardController::class);
+                Route::get('dashboard/charts', Admin\DashboardChartController::class);
                 // Each report checks its own permission.
                 Route::get('reports', [Admin\ReportController::class, 'index']);
                 Route::get('reports/{report}', [Admin\ReportController::class, 'show']);
@@ -57,6 +62,7 @@ Route::prefix('v1')->group(function () {
                     Route::post('users/{user}/reset-password', [Admin\UserController::class, 'resetPassword']);
                     // Saving a lecturer also changes their sign-in account.
                     Route::apiResource('lecturers', Admin\LecturerController::class)->except(['index', 'show']);
+                    Route::apiResource('lecturer-qualifications', Admin\LecturerQualificationController::class)->except(['index', 'show']);
                 });
                 Route::middleware('permission:manage-staff')->group(function () {
                     Route::post('users', [Admin\UserController::class, 'store']);
@@ -78,22 +84,36 @@ Route::prefix('v1')->group(function () {
                     });
                 });
 
-                // Admission forms and reports need these two lists.
-                Route::middleware('permission:manage-academics|manage-admissions')->group(function () {
-                    Route::apiResource('programmes', Admin\ProgrammeController::class)->only(['index', 'show']);
-                    Route::apiResource('academic-years', Admin\AcademicYearController::class)->only(['index', 'show']);
+                Route::middleware('permission:manage-fees')->group(function () {
+                    Route::apiResource('fee-structures', Admin\FeeStructureController::class);
+                    Route::apiResource('invoices', Admin\InvoiceController::class)->only(['index', 'show', 'store']);
+                    Route::post('invoices/{invoice}/payments', [Admin\InvoiceController::class, 'pay']);
+                    Route::post('invoices/{invoice}/cancel', [Admin\InvoiceController::class, 'cancel']);
+                    Route::post('payments/{payment}/reverse', [Admin\InvoiceController::class, 'reverse']);
+                    Route::get('payments/{payment}/receipt', [Admin\InvoiceController::class, 'receipt'])->middleware('throttle:30,1');
                 });
+
+                // Lists that forms and reports of other areas also need.
+                Route::apiResource('programmes', Admin\ProgrammeController::class)->only(['index', 'show'])
+                    ->middleware('permission:manage-academics|manage-admissions|manage-fees');
+                Route::apiResource('departments', Admin\DepartmentController::class)->only(['index', 'show'])
+                    ->middleware('permission:manage-academics|manage-admissions');
+                Route::apiResource('academic-years', Admin\AcademicYearController::class)->only(['index', 'show'])
+                    ->middleware('permission:manage-academics|manage-admissions');
+                Route::apiResource('semesters', Admin\SemesterController::class)->only(['index', 'show'])
+                    ->middleware('permission:manage-academics|manage-fees');
                 Route::middleware('permission:manage-academics')->group(function () {
                     Route::apiResource('programmes', Admin\ProgrammeController::class)->except(['index', 'show']);
                     Route::apiResource('academic-years', Admin\AcademicYearController::class)->except(['index', 'show']);
+                    Route::apiResource('departments', Admin\DepartmentController::class)->except(['index', 'show']);
                     Route::apiResource('lecturers', Admin\LecturerController::class)->only(['index', 'show']);
+                    Route::apiResource('lecturer-qualifications', Admin\LecturerQualificationController::class)->only(['index', 'show']);
+                    Route::apiResource('semesters', Admin\SemesterController::class)->except(['index', 'show']);
                     Route::apiResources([
                         'faculties' => Admin\FacultyController::class,
-                        'departments' => Admin\DepartmentController::class,
                         'subjects' => Admin\SubjectController::class,
                         'curriculums' => Admin\CurriculumController::class,
                         'curriculum-subjects' => Admin\CurriculumSubjectController::class,
-                        'semesters' => Admin\SemesterController::class,
                         'class-sections' => Admin\ClassSectionController::class,
                         'grade-scales' => Admin\GradeScaleController::class,
                     ]);
@@ -134,6 +154,8 @@ Route::prefix('v1')->group(function () {
                 Route::get('documents/{document}/download', [StudentPortalController::class, 'downloadDocument'])->whereNumber('document');
                 Route::get('materials', [StudentPortalController::class, 'materials']);
                 Route::get('materials/{material}/download', [StudentPortalController::class, 'downloadMaterial'])->whereNumber('material');
+                Route::get('fees', [FeeController::class, 'index']);
+                Route::get('payments/{payment}/receipt', [FeeController::class, 'receipt'])->whereNumber('payment')->middleware('throttle:30,1');
                 Route::get('assignments', [StudentAssignmentController::class, 'index']);
                 Route::post('assignments/{assignment}/submission', [StudentAssignmentController::class, 'submit'])->whereNumber('assignment')->middleware('throttle:20,1');
                 Route::get('assignments/{assignment}/submission/download', [StudentAssignmentController::class, 'download'])->whereNumber('assignment');

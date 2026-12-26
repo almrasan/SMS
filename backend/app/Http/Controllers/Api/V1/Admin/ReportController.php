@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\SupportTicket;
 use App\Services\ReportExporter;
 use App\Services\ReportService;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +22,7 @@ class ReportController extends Controller
     {
         return response()->json(['data' => collect(ReportService::REPORTS)
             ->filter(fn (array $report) => $request->user()->can($report['permission']))
-            ->map(fn (array $report, string $key) => ['key' => $key, 'title' => $report['title'], 'filters' => $report['filters']])->values()]);
+            ->map(fn (array $report, string $key) => ['key' => $key, 'group' => $report['group'], 'title' => $report['title'], 'filters' => $report['filters']])->values()]);
     }
 
     public function show(Request $request, string $report): JsonResponse
@@ -60,6 +61,12 @@ class ReportController extends Controller
 
         return $this->reports->run($report, $request->validate([
             'programme_id' => ['nullable', 'integer', 'exists:programmes,id'],
+            'department_id' => ['nullable', 'integer', 'exists:departments,id'],
+            'subject_id' => ['nullable', 'integer', 'exists:subjects,id'],
+            'class_section_id' => ['nullable', 'integer', 'exists:class_sections,id'],
+            'student_number' => ['nullable', 'string', 'max:30'],
+            'ticket_status' => ['nullable', Rule::in(SupportTicket::STATUSES)],
+            'account_status' => ['nullable', Rule::in(['active', 'inactive'])],
             'academic_year_id' => ['nullable', 'integer', 'exists:academic_years,id'],
             'semester_id' => ['nullable', 'integer', 'exists:semesters,id'],
             'student_status' => ['nullable', Rule::in(['active', 'suspended', 'graduated', 'withdrawn'])],

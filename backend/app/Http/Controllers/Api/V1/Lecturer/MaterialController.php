@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Lecturer;
 
 use App\Http\Controllers\Controller;
 use App\Models\ClassSection;
+use App\Services\Notifier;
 use App\Services\PrivateFileService;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
@@ -29,7 +30,11 @@ class MaterialController extends Controller
             'file' => PrivateFileService::rules(['pdf', 'docx', 'pptx', 'xlsx', 'jpg', 'jpeg', 'png'], 20),
         ]);
 
-        return new JsonResource($this->files->store($materials, "learning-materials/$class", $data['file'], ['title' => $data['title']], $request->user()));
+        $material = $this->files->store($materials, "learning-materials/$class", $data['file'], ['title' => $data['title']], $request->user());
+        $section = ClassSection::with('subject')->findOrFail($class);
+        Notifier::students($section, "New material in {$section->subject->code}: {$material->title}", '/student/materials');
+
+        return new JsonResource($material);
     }
 
     public function download(Request $request, int $class, int $material): StreamedResponse

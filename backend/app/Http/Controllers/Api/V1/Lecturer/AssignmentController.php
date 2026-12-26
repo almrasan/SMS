@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Assignment;
 use App\Models\AuditLog;
 use App\Models\ClassSection;
+use App\Services\Notifier;
 use App\Services\PrivateFileService;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
@@ -69,6 +70,13 @@ class AssignmentController extends Controller
         DB::transaction(function () use ($request, $assignment, $data, $action) {
             $assignment->fill($data)->save();
             AuditLog::record($action, $request->user(), $assignment, $data);
+
+            $section = $assignment->classSection()->with('subject')->firstOrFail();
+            if ($assignment->wasRecentlyCreated) {
+                Notifier::students($section, "New assignment in {$section->subject->code}: {$assignment->title}", '/student/assignments');
+            } elseif ($assignment->wasChanged('due_at')) {
+                Notifier::students($section, "Due date changed in {$section->subject->code}: {$assignment->title}", '/student/assignments');
+            }
         });
 
         return new JsonResource($assignment);

@@ -25,7 +25,7 @@ export function LoginPage() {
   if (user) return <Navigate to="/" replace />
 
   return (
-    <AuthCard title="Student Management System">
+    <AuthCard title="Log in to your account">
       <form noValidate className="grid gap-4" onSubmit={handleSubmit((values) => login.mutate(values))}>
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
@@ -40,7 +40,7 @@ export function LoginPage() {
         {login.isError && <p role="alert" className="text-sm text-destructive">{errorMessage(login.error)}</p>}
         <Button type="submit" disabled={login.isPending}>{login.isPending ? 'Logging in…' : 'Log in'}</Button>
       </form>
-      <Link to="/forgot-password" className="text-sm underline underline-offset-4">Forgot password?</Link>
+      <Link to="/forgot-password" className="text-sm font-medium text-primary underline-offset-4 hover:underline">Forgot password?</Link>
     </AuthCard>
   )
 }

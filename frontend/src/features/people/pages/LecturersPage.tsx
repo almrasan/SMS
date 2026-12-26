@@ -1,6 +1,9 @@
+import { Link } from 'react-router'
 import { ResourcePage } from '@/components/resource/ResourcePage'
 import { departmentOptions } from '@/features/academics/options'
 import { useUser } from '@/features/auth/hooks/useAuth'
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import type { Lecturer } from '../types'
 
 export function LecturersPage() {
@@ -26,6 +29,7 @@ export function LecturersPage() {
       ]}
       description={canManage ? 'After adding a lecturer, issue their password from the Users page.' : 'An administrator adds and changes lecturers.'}
       canCreate={canManage} canEdit={() => canManage} canDelete={() => canManage}
+      rowActions={(row) => <Link className={cn(buttonVariants({ size: 'sm', variant: 'outline' }))} to={String(row.id)}>Qualifications</Link>}
       toForm={(row) => ({ name: row.user.name, email: row.user.email })}
     />
   )

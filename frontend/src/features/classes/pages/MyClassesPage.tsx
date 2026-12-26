@@ -18,7 +18,7 @@ export function MyClassesPage() {
           <DataTable
             rows={classes} rowKey={({ id }) => id} empty="No classes are assigned to you yet."
             columns={[
-              { header: 'Class', cell: (row) => <Link className="font-medium underline underline-offset-4" to={`/lecturer/classes/${row.id}`}>{row.subject.code} – {row.subject.name} ({row.code})</Link> },
+              { header: 'Class', cell: (row) => <Link className="font-medium text-primary underline-offset-4 hover:underline" to={`/lecturer/classes/${row.id}`}>{row.subject.code} – {row.subject.name} ({row.code})</Link> },
               { header: 'Semester', cell: (row) => semesterLabel(row.semester) },
               { header: 'Timetable', cell: (row) => row.timetable ?? '–' },
               { header: 'Students', cell: (row) => row.registrations_count },

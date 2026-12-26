@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { BackLink } from '@/components/common/BackLink'
 import { PageHeader } from '@/components/common/PageHeader'
 import { QueryState } from '@/components/common/QueryState'
 import { StatusBadge } from '@/components/common/StatusBadge'
@@ -23,16 +24,16 @@ export function ClassDetailPage() {
 
   return (
     <>
-      <Link to="/lecturer" className="mb-3 inline-block text-sm underline underline-offset-4">My classes</Link>
+      <BackLink to="/lecturer">My classes</BackLink>
       <QueryState query={query}>
         {(data) => (
           <>
             <PageHeader title={`${data.subject.code} – ${data.subject.name} (${data.code})`} description={data.timetable ?? undefined}>
               <StatusBadge status={data.results_status} />
             </PageHeader>
-            <div className="mb-6 flex flex-wrap gap-2">
+            <div className="mb-6 flex flex-wrap gap-1 rounded-xl border bg-card p-1.5">
               {(Object.keys(panels) as PanelName[]).map((name) => (
-                <Button key={name} variant={name === active ? 'default' : 'outline'} aria-pressed={name === active} onClick={() => setActive(name)}>{name}</Button>
+                <Button key={name} variant={name === active ? 'default' : 'ghost'} aria-pressed={name === active} onClick={() => setActive(name)}>{name}</Button>
               ))}
             </div>
             <Panel section={data} />

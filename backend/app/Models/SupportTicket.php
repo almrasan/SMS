@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Notifier;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -38,6 +39,13 @@ class SupportTicket extends Model
                 'status' => $ticket->status === 'closed' ? 'open' : $ticket->status,
                 'updated_at' => now(),
             ])->save();
+
+            if ($author->is($ticket->user)) {
+                Notifier::staff('manage-tickets', $author, "New reply: {$ticket->subject}", "/admin/tickets/{$ticket->id}");
+            } else {
+                $portal = $ticket->user->can('access-lecturer-portal') ? 'lecturer' : 'student';
+                Notifier::user($ticket->user, "Support answered: {$ticket->subject}", "/$portal/support/{$ticket->id}");
+            }
         });
         $this->refresh();
     }

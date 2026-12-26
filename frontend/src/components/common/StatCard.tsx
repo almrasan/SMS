@@ -1,13 +1,8 @@
-import { Link } from 'react-router'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-
-export function StatCard({ label, value, to }: { label: string; value: string | number; to?: string }) {
+export function StatCard({ label, value }: { label: string; value: string | number }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{to ? <Link to={to} className="underline-offset-4 hover:underline">{label}</Link> : label}</CardTitle>
-      </CardHeader>
-      <CardContent className="text-3xl font-semibold tabular-nums">{value}</CardContent>
-    </Card>
+    <div className="rounded-xl border bg-card p-5 shadow-xs">
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className="text-2xl font-semibold">{value}</p>
+    </div>
   )
 }

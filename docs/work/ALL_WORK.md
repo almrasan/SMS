@@ -7,16 +7,16 @@ Last updated: 2026-12-26
 
 ## Next task
 
-**Fees and payments** (section 3): get the institute's rules first. **In-app notifications** (section 4) can start meanwhile.
+**Before going online** (section 5), and the decisions needed from the institute.
 
 ## To do
 
 ### 1. Extra staff roles
 - [ ] Institute confirms what each role can open (current access is in README.md)
-- [x] Super Admin: everything, including staff accounts and roles
+- [x] Super Admin: everything, including other Super Admins
 - [x] Registrar: admissions and students
 - [x] Academic Officer: academic setup, classes and results
-- [ ] Finance Officer: role exists with the dashboard only; add fees once they are built
+- [x] Finance Officer: fees, invoices, payments and fee reports
 - [x] Test that each role is blocked from the other areas
 
 ### 2. Student documents
@@ -24,16 +24,17 @@ Last updated: 2026-12-26
 - [x] Private storage, with access checks on every download
 
 ### 3. Fees and payments
-- [ ] Get the institute's fee and payment rules first
-- [ ] Fee structures and invoices
-- [ ] Payments, balances and reversals (never delete a payment)
-- [ ] Fee reports
+- [ ] Institute confirms the fee rules (what was assumed is listed under Decisions)
+- [x] Fee structures and invoices
+- [x] Payments, balances, receipts and reversals (a payment is never deleted)
+- [x] Fee reports
 
 ### 4. Learning and support
 - [x] Learning materials (PDF, Word, PowerPoint, Excel, images, 20 MB)
 - [x] Assignments and submissions (replace until the due date, no late work)
 - [x] Support tickets (students and lecturers ask, Admin and Super Admin answer)
-- [ ] In-app notifications
+- [x] In-app notifications
+- [x] Lecturer qualifications
 
 ### 5. Before going online
 - [x] Set up Git
@@ -63,7 +64,8 @@ Last updated: 2026-12-26
 - [ ] Attendance: minimum percentage and who may correct it
 - [ ] Who approves and publishes results, and how published results are corrected
 - [ ] Student number format (`HEI-YYYY-NNNNN` now)
-- [ ] Fee categories, refunds and payment methods
+- [ ] Fees, assumed now: LKR, one fee per invoice, part payments allowed, no late charges, no discounts, no refunds of overpayment (more than the balance is refused), reversal only for mistakes
+- [ ] Correcting results after publishing: not possible now; who may do it and who approves it
 - [ ] How long personal data is kept, and privacy law review
 - [ ] Sinhala, Tamil and English support
 
@@ -81,5 +83,5 @@ Last updated: 2026-12-26
 - [x] Grade scales, GPA and CGPA
 - [x] Announcements
 - [x] User accounts: issue password, activate, deactivate, change own password
-- [x] Eight reports with PDF and Excel download, and student result sheet
+- [x] All reports required by section 13 of the project report, and more (16 in total), with PDF and Excel download, and student result sheet
 - [x] Password reset by email (works; real sending needs SMTP)

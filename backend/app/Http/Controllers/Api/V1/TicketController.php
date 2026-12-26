@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\SupportTicket;
+use App\Services\Notifier;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -31,6 +32,7 @@ class TicketController extends Controller
         $ticket = DB::transaction(function () use ($request, $data) {
             $ticket = SupportTicket::create(['user_id' => $request->user()->id, 'subject' => $data['subject'], 'category' => $data['category']]);
             $ticket->messages()->create(['user_id' => $request->user()->id, 'body' => $data['body']]);
+            Notifier::staff('manage-tickets', $request->user(), "New ticket: {$ticket->subject}", "/admin/tickets/{$ticket->id}");
 
             return $ticket;
         });

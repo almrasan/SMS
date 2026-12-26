@@ -15,9 +15,13 @@ class StaffRoleTest extends TestCase
     private const LISTS = [
         'faculties', 'departments', 'programmes', 'subjects', 'curriculums', 'curriculum-subjects', 'academic-years', 'semesters',
         'lecturers', 'students', 'admissions', 'class-sections', 'grade-scales', 'announcements', 'users', 'audit-logs', 'tickets',
+        'fee-structures', 'invoices', 'lecturer-qualifications',
     ];
 
-    private const REPORTS = ['students', 'admissions', 'class-lists', 'attendance', 'performance', 'results', 'gpa', 'audit'];
+    private const REPORTS = [
+        'students', 'admissions', 'class-lists', 'attendance', 'assignments', 'lecturers', 'assessments', 'performance', 'results', 'gpa',
+        'fees', 'outstanding', 'payments', 'tickets', 'users', 'audit',
+    ];
 
     protected function setUp(): void
     {
@@ -69,16 +73,16 @@ class StaffRoleTest extends TestCase
         $academic = ['submitted_results', 'lecturers', 'programmes'];
 
         return [
-            'super admin' => ['super-admin', self::LISTS, self::REPORTS, [...$people, ...$academic, 'open_tickets']],
-            'admin' => ['admin', self::LISTS, self::REPORTS, [...$people, ...$academic, 'open_tickets']],
-            'registrar' => ['registrar', ['programmes', 'academic-years', 'students', 'admissions'], ['students', 'admissions'], $people],
+            'super admin' => ['super-admin', self::LISTS, self::REPORTS, [...$people, ...$academic, 'open_tickets', 'outstanding_fees', 'overdue_invoices']],
+            'admin' => ['admin', self::LISTS, self::REPORTS, [...$people, ...$academic, 'open_tickets', 'outstanding_fees', 'overdue_invoices']],
+            'registrar' => ['registrar', ['departments', 'programmes', 'academic-years', 'students', 'admissions'], ['students', 'admissions'], $people],
             'academic officer' => [
                 'academic-officer',
-                ['faculties', 'departments', 'programmes', 'subjects', 'curriculums', 'curriculum-subjects', 'academic-years', 'semesters', 'lecturers', 'class-sections', 'grade-scales'],
-                ['class-lists', 'attendance', 'performance', 'results', 'gpa'],
+                ['faculties', 'departments', 'programmes', 'subjects', 'curriculums', 'curriculum-subjects', 'academic-years', 'semesters', 'lecturers', 'lecturer-qualifications', 'class-sections', 'grade-scales'],
+                ['class-lists', 'attendance', 'assignments', 'lecturers', 'assessments', 'performance', 'results', 'gpa'],
                 $academic,
             ],
-            'finance officer' => ['finance-officer', [], [], []],
+            'finance officer' => ['finance-officer', ['programmes', 'semesters', 'fee-structures', 'invoices'], ['fees', 'outstanding', 'payments'], ['outstanding_fees', 'overdue_invoices']],
         ];
     }
 
@@ -86,7 +90,7 @@ class StaffRoleTest extends TestCase
     {
         // 403 comes before validation, so empty requests are enough. 422 proves access.
         $this->as('registrar')->postJson('/api/v1/admin/admissions')->assertUnprocessable();
-        foreach (['programmes', 'academic-years', 'lecturers', 'users', 'announcements', 'grade-scales/1/approve', 'class-sections/1/results/approve', 'class-sections/1/results/publish'] as $url) {
+        foreach (['departments', 'programmes', 'academic-years', 'lecturers', 'users', 'announcements', 'grade-scales/1/approve', 'class-sections/1/results/approve', 'class-sections/1/results/publish'] as $url) {
             $this->postJson("/api/v1/admin/$url")->assertForbidden();
         }
         $this->deleteJson('/api/v1/admin/programmes/1')->assertForbidden();
@@ -117,17 +121,34 @@ class StaffRoleTest extends TestCase
         $this->putJson('/api/v1/admin/users/'.$this->user('student')->id, $data)->assertConflict();
     }
 
-    public function test_admin_cannot_manage_staff_accounts(): void
+    public function test_admin_manages_staff_but_not_super_admins(): void
     {
-        $this->as('admin')->postJson('/api/v1/admin/users')->assertForbidden();
-        foreach (['super-admin', 'registrar'] as $role) {
-            $id = $this->user($role)->id;
-            $this->putJson("/api/v1/admin/users/$id")->assertForbidden();
-            $this->putJson("/api/v1/admin/users/$id/status", ['is_active' => false])->assertForbidden();
-            $this->postJson("/api/v1/admin/users/$id/reset-password")->assertForbidden();
-        }
-        $this->putJson('/api/v1/admin/users/'.$this->user('lecturer')->id.'/status', ['is_active' => false])->assertOk();
+        $data = ['name' => 'Kamala Silva', 'email' => 'kamala@example.com', 'role' => 'admin'];
+        $id = $this->as('admin')->postJson('/api/v1/admin/users', $data)->assertCreated()->json('data.id');
+        $this->putJson("/api/v1/admin/users/$id", ['role' => 'registrar'] + $data)->assertOk();
+        $this->postJson("/api/v1/admin/users/$id/reset-password")->assertOk();
+        $this->putJson("/api/v1/admin/users/$id/status", ['is_active' => false])->assertOk();
+
+        // No way to become, create or take over a super admin.
+        $this->postJson('/api/v1/admin/users', ['email' => 'b@example.com', 'role' => 'super-admin'] + $data)->assertJsonValidationErrors('role');
+        $this->putJson("/api/v1/admin/users/$id", ['role' => 'super-admin'] + $data)->assertJsonValidationErrors('role');
+        $this->putJson('/api/v1/admin/users/'.$this->user('admin')->id, ['role' => 'super-admin'] + $data)->assertConflict();
+        $super = $this->user('super-admin')->id;
+        $this->putJson("/api/v1/admin/users/$super", ['email' => 'b@example.com'] + $data)->assertForbidden();
+        $this->putJson("/api/v1/admin/users/$super/status", ['is_active' => false])->assertForbidden();
+        $this->postJson("/api/v1/admin/users/$super/reset-password")->assertForbidden();
 
         $this->as('super-admin')->postJson('/api/v1/admin/users/'.$this->user('admin')->id.'/reset-password')->assertOk();
+    }
+
+    public function test_other_staff_cannot_manage_accounts(): void
+    {
+        $id = $this->user('lecturer')->id;
+        foreach (['registrar', 'academic-officer', 'finance-officer'] as $role) {
+            $this->as($role)->postJson('/api/v1/admin/users')->assertForbidden();
+            $this->putJson("/api/v1/admin/users/$id")->assertForbidden();
+            $this->putJson("/api/v1/admin/users/$id/status")->assertForbidden();
+            $this->postJson("/api/v1/admin/users/$id/reset-password")->assertForbidden();
+        }
     }
 }

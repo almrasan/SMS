@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { PageHeader } from '@/components/common/PageHeader'
 import { QueryState } from '@/components/common/QueryState'
 import { Label } from '@/components/ui/label'
-import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from '@/components/ui/native-select'
 import { useRecord } from '@/hooks/useApi'
 import { ReportFilters } from '../components/ReportFilters'
 import { ReportPreview } from '../components/ReportPreview'
@@ -27,7 +27,11 @@ export function ReportsPage() {
                 <div className="grid content-start gap-2">
                   <Label htmlFor="report">Report</Label>
                   <NativeSelect id="report" value={report.key} onChange={(event) => setKey(event.target.value)}>
-                    {reports.map((item) => <NativeSelectOption key={item.key} value={item.key}>{item.title}</NativeSelectOption>)}
+                    {[...new Set(reports.map(({ group }) => group))].map((group) => (
+                      <NativeSelectOptGroup key={group} label={group}>
+                        {reports.filter((item) => item.group === group).map((item) => <NativeSelectOption key={item.key} value={item.key}>{item.title}</NativeSelectOption>)}
+                      </NativeSelectOptGroup>
+                    ))}
                   </NativeSelect>
                 </div>
                 <ReportFilters names={report.filters} filters={filters} onChange={setFilters} />

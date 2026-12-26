@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
+import { BackLink } from '@/components/common/BackLink'
 import { PageHeader } from '@/components/common/PageHeader'
 import { QueryState } from '@/components/common/QueryState'
 import { StatusBadge } from '@/components/common/StatusBadge'
@@ -23,7 +24,7 @@ export function TicketPage({ api, back, canManage = false }: Props) {
 
   return (
     <div className="max-w-3xl">
-      <Link to={back} className="mb-3 inline-block text-sm underline underline-offset-4">All tickets</Link>
+      <BackLink to={back}>All tickets</BackLink>
       <QueryState query={query}>
         {(ticket) => (
           <>

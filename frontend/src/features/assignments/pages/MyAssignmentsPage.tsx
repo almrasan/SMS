@@ -26,7 +26,7 @@ export function MyAssignmentsPage() {
             {assignments.map((assignment) => {
               const { id, title, instructions, due_at, is_open, submission } = assignment
               return (
-                <li key={id} className="grid gap-3 rounded-lg border p-4">
+                <li key={id} className="grid gap-3 rounded-xl border bg-card p-4 shadow-xs sm:p-5">
                   <div>
                     <div className="flex flex-wrap items-center gap-2"><h2 className="font-semibold break-words">{title}</h2>{status(assignment)}</div>
                     <p className="text-sm text-muted-foreground">{assignment.class} · Due {timeLabel(due_at)}</p>
